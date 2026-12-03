@@ -1,5 +1,6 @@
 const { createClient } = require('@supabase/supabase-js');
 
+const BUCKET = process.env.SUPABASE_BUCKET || 'attachments'; // <-- thay đúng tên bucket từ lệnh git show trên (ví dụ 'notes' hoặc 'attachments')
 let client;
 
 function bucket() {
