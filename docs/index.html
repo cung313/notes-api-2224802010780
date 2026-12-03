@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo cáo Thực hành Điện toán Đám mây (LAB 1–4) | notes-api-2224802010780</title>
+  <title>Báo cáo Thực hành Điện toán Đám mây (LAB 1–5) | notes-api-2224802010780</title>
   <style>
     :root {
       --bg: #f6f8fb;
@@ -191,7 +191,8 @@
         <a href="#lab1">LAB 1</a>
         <a href="#lab2">LAB 2</a>
         <a href="#lab3">LAB 3</a>
-        <a href="#lab4" class="active">LAB 4</a>
+        <a href="#lab4">LAB 4</a>
+        <a href="#lab5" class="active">LAB 5</a>
       </nav>
     </div>
   </header>
@@ -559,7 +560,7 @@
     </tbody>
   </table>
 
-  <h3>5. Câu hỏi phản biện</h3>
+  <h3>5. Câu hỏi phản biện (LAB 4)</h3>
   
   <div class="qa-box">
     <h4>Câu 1. Nếu JWT bị lộ thì hệ thống có thể làm gì trong một giờ?</h4>
@@ -591,21 +592,316 @@
     được sử dụng để kiểm tra và đánh giá toàn diện lỗ hổng bảo mật.
   </p>
 
-  <h3>7. Tài liệu tham khảo</h3>
+</section>
+<!-- END LAB 4 -->
+
+<!-- LAB 5 -->
+<section id="lab5" class="lab-block">
+
+  <h2>LAB 5 – Triển khai qua các mô hình dịch vụ: PaaS, IaaS, SaaS</h2>
+
+  <p>
+    <strong>URL Vercel:</strong> <a href="https://notes-api-2224802010780.vercel.app" target="_blank" rel="noopener">https://notes-api-2224802010780.vercel.app</a><br />
+    <strong>Link GitHub Actions CI:</strong> <a href="https://github.com/cung313/notes-api-2224802010780/actions" target="_blank" rel="noopener">https://github.com/cung313/notes-api-2224802010780/actions</a>
+  </p>
+
+  <h3>1. Phần A – Kiểm thử tự động và GitHub Actions CI</h3>
+
+  <p>
+    Nhóm cài đặt <code>supertest</code>, viết 4 ca kiểm thử bằng <code>node:test</code> trong
+    <code>test/app.test.js</code> (không phụ thuộc DB nên chạy trực tiếp trên CI runner trống) và cấu hình
+    workflow <code>.github/workflows/ci.yml</code> chạy tự động <code>npm ci</code>, <code>npm test</code> và
+    <code>npm audit --omit=dev --audit-level=critical</code> mỗi khi push lên nhánh <code>main</code>.
+    Quy trình đã được kiểm chứng đầy đủ trạng thái <strong>xanh (CI #1) &rarr; cố ý làm đỏ (CI #2) &rarr; sửa lại xanh (4/4 test pass)</strong>.
+  </p>
+
+  <div class="evidence-grid">
+    
+      <figure class="evidence-card">
+        <a href="assets/lab5-01-ci-green-pass.png" target="_blank" rel="noopener">
+          <img src="assets/lab5-01-ci-green-pass.png" alt="Chạy npm test cục bộ và đẩy workflow CI #1 xanh" loading="lazy" />
+        </a>
+        <figcaption>
+          <strong>Chạy npm test cục bộ và đẩy workflow CI #1 xanh</strong>
+          <span>Hình 1: Chạy npm test đạt chuẩn, commit &amp; push test/app.test.js và .github/workflows/ci.yml (commit 7cc2445); thanh GitHub Actions ghi nhận CI #1 chạy xanh.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="evidence-card">
+        <a href="assets/lab5-02-ci-fail-commit.png" target="_blank" rel="noopener">
+          <img src="assets/lab5-02-ci-fail-commit.png" alt="Cố ý sửa assertion sai để kiểm chứng CI báo đỏ" loading="lazy" />
+        </a>
+        <figcaption>
+          <strong>Cố ý sửa assertion sai để kiểm chứng CI báo đỏ</strong>
+          <span>Hình 2: Sửa assert.strictEqual(res.status, 200) trong test/app.test.js và push (commit 957bf22); GitHub Actions CI #2 báo đỏ ở bước Run npm test.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="evidence-card">
+        <a href="assets/lab5-03-github-actions-red.png" target="_blank" rel="noopener">
+          <img src="assets/lab5-03-github-actions-red.png" alt="Trang GitHub Actions hiển thị job CI #2 thất bại" loading="lazy" />
+        </a>
+        <figcaption>
+          <strong>Trang GitHub Actions hiển thị job CI #2 thất bại</strong>
+          <span>Hình 3: Giao diện GitHub Actions trên web xác nhận lần chạy Test CI fail #2 báo đỏ đúng tại bước Run npm test (node --test).</span>
+        </figcaption>
+      </figure>
+
+      <figure class="evidence-card">
+        <a href="assets/lab5-04-npm-test-4-pass.png" target="_blank" rel="noopener">
+          <img src="assets/lab5-04-npm-test-4-pass.png" alt="Khôi phục assertion đúng và vượt qua toàn bộ 4/4 ca kiểm thử" loading="lazy" />
+        </a>
+        <figcaption>
+          <strong>Khôi phục assertion đúng và vượt qua toàn bộ 4/4 ca kiểm thử</strong>
+          <span>Hình 4: Sửa lại assert.strictEqual(res.status, 401), chạy npm test đạt 4/4 test pass (0 fail) trong 528ms và đồng bộ lên nhánh main.</span>
+        </figcaption>
+      </figure>
+  </div>
+
+  <h3>2. Phần B – Triển khai PaaS/Serverless trên Vercel &amp; Đo Cold Start</h3>
+
+  <p>
+    Nhóm bổ sung hàm serverless tại <code>api/index.js</code> (giữ biến <code>ready</code> toàn cục để tái sử dụng
+    kết nối MongoDB Atlas giữa các warm invocations) và <code>vercel.json</code> định tuyến toàn bộ request về
+    vùng <code>sin1</code> (Singapore). Đã kiểm thử thành công đăng ký, đăng nhập JWT, CRUD ghi chú và upload tệp lên
+    Supabase Storage (<code>HTTP 200</code> trên Vercel Request Logs).
+  </p>
+
+  <p>
+    Sau khi cho project nghỉ hoàn toàn hơn 15 phút (<code>17 phút 33 giây (16:49:26 → 17:06:59)</code>),
+    nhóm chạy vòng lặp 5 lần <code>curl</code> đo <code>%{time_total}</code>:
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Lần gọi</th>
+        <th>Độ trễ đo được</th>
+        <th>Ghi chú kỹ thuật</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td><strong>Lần 1 (Cold Start)</strong></td>
+        <td><code>1.125343s</code></td>
+        <td>Khởi động container serverless mới sau ~17 phút nghỉ, nạp TLS &amp; kết nối MongoDB Atlas</td>
+      </tr>
+      <tr>
+        <td><strong>Lần 2 (Warm)</strong></td>
+        <td><code>0.077038s</code></td>
+        <td>Tái sử dụng instance hàm và biến ready đã kết nối DB</td>
+      </tr>
+      <tr>
+        <td><strong>Lần 3 (Warm)</strong></td>
+        <td><code>0.299956s</code></td>
+        <td>Warm hit qua edge Singapore (sin1)</td>
+      </tr>
+      <tr>
+        <td><strong>Lần 4 (Warm)</strong></td>
+        <td><code>0.042336s</code></td>
+        <td>Warm hit ổn định (~42 ms)</td>
+      </tr>
+      <tr>
+        <td><strong>Lần 5 (Warm)</strong></td>
+        <td><code>0.048763s</code></td>
+        <td>Warm hit ổn định (~49 ms)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>Tổng hợp:</strong> Lần 1 (Cold Start) = <strong>1.125343s</strong>;
+    trung bình 4 lần sau (Warm) = <strong>0.117023s</strong>
+    (Lần 1 chậm hơn ~9,6 lần so với trung bình 4 lần sau).
+  </p>
+
+  <div class="evidence-grid">
+    
+      <figure class="evidence-card">
+        <a href="assets/lab5-05-vercel-ready.png" target="_blank" rel="noopener">
+          <img src="assets/lab5-05-vercel-ready.png" alt="Triển khai Production Ready trên Vercel" loading="lazy" />
+        </a>
+        <figcaption>
+          <strong>Triển khai Production Ready trên Vercel</strong>
+          <span>Hình 5: Trang tổng quan project notes-api-2224802010780 trên Vercel đạt trạng thái Ready với domain https://notes-api-2224802010780.vercel.app.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="evidence-card">
+        <a href="assets/lab5-06-vercel-logs-200.png" target="_blank" rel="noopener">
+          <img src="assets/lab5-06-vercel-logs-200.png" alt="Vercel Request Logs xác nhận CRUD và upload Supabase trả 200 OK" loading="lazy" />
+        </a>
+        <figcaption>
+          <strong>Vercel Request Logs xác nhận CRUD và upload Supabase trả 200 OK</strong>
+          <span>Hình 6: Request Logs trên Vercel (Region Singapore sin1) ghi nhận GET /, POST /notes/.../attachment (kết nối MongoDB Atlas + Supabase Storage) và PUT /notes/... đều trả HTTP 200.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="evidence-card">
+        <a href="assets/lab5-07-cold-start-curl.png" target="_blank" rel="noopener">
+          <img src="assets/lab5-07-cold-start-curl.png" alt="Kiểm tra attachmentUrl và đo 5 lần độ trễ Cold Start trên Terminal" loading="lazy" />
+        </a>
+        <figcaption>
+          <strong>Kiểm tra attachmentUrl và đo 5 lần độ trễ Cold Start trên Terminal</strong>
+          <span>Hình 7: Kiểm tra GET /notes có attachmentUrl từ Supabase Storage và đo 5 lần liên tiếp sau hơn 15 phút nghỉ: Lần 1 = 1.125343s (cold start), Lần 2–5 = 0.077038s, 0.299956s, 0.042336s, 0.048763s.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="evidence-card">
+        <a href="assets/lab5-08-vercel-cold-start-logs.png" target="_blank" rel="noopener">
+          <img src="assets/lab5-08-vercel-cold-start-logs.png" alt="Vercel Request Logs ghi nhận mốc nghỉ 17 phút và 5 request đo độ trễ" loading="lazy" />
+        </a>
+        <figcaption>
+          <strong>Vercel Request Logs ghi nhận mốc nghỉ 17 phút và 5 request đo độ trễ</strong>
+          <span>Hình 8: Logs trên Vercel thể hiện khoảng nghỉ từ 16:49:26 đến 17:06:59 (hơn 17 phút), lần gọi đầu khởi động lại hàm (17:06:59.27) và 4 lần kế tiếp xử lý nhanh trong 17:07:00.</span>
+        </figcaption>
+      </figure>
+  </div>
+
+  <h3>3. Phần C – IaaS trên Azure for Students (Tùy chọn)</h3>
+  <p>
+    Nhóm <strong>không thực hiện Phần C</strong> (phần tùy chọn). Các thông số so sánh của Azure VM trong Phần D
+    được đối chiếu dựa trên quy trình triển khai IaaS chuẩn của bài thực hành.
+  </p>
+
+  <h3>4. Phần D – Ma trận trách nhiệm chia sẻ &amp; So sánh nền tảng</h3>
+
+  <h4>Bảng 1. Ma trận trách nhiệm chia sẻ (NCC = Nhà cung cấp, Nhóm = Sinh viên/Nhóm phát triển)</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>Lớp</th>
+        <th>Azure VM (IaaS – tham khảo)</th>
+        <th>Vercel (PaaS/FaaS)</th>
+        <th>MongoDB Atlas (DBaaS)</th>
+        <th>GitHub (SaaS)</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td><strong>Phần cứng, mạng vật lý</strong></td>
+        <td>NCC</td>
+        <td>NCC</td>
+        <td>NCC</td>
+        <td>NCC</td>
+      </tr>
+      <tr>
+        <td><strong>Ảo hóa</strong></td>
+        <td>NCC</td>
+        <td>NCC</td>
+        <td>NCC</td>
+        <td>NCC</td>
+      </tr>
+      <tr>
+        <td><strong>Hệ điều hành, vá lỗi</strong></td>
+        <td>Nhóm</td>
+        <td>NCC</td>
+        <td>NCC</td>
+        <td>NCC</td>
+      </tr>
+      <tr>
+        <td><strong>Runtime (Node.js, MongoDB server)</strong></td>
+        <td>Nhóm</td>
+        <td>NCC</td>
+        <td>NCC</td>
+        <td>NCC</td>
+      </tr>
+      <tr>
+        <td><strong>Mã ứng dụng</strong></td>
+        <td>Nhóm</td>
+        <td>Nhóm</td>
+        <td>NCC</td>
+        <td>Nhóm (repo) / NCC (nền tảng)</td>
+      </tr>
+      <tr>
+        <td><strong>Dữ liệu và phân quyền truy cập</strong></td>
+        <td>Nhóm</td>
+        <td>Nhóm</td>
+        <td>Nhóm</td>
+        <td>Nhóm</td>
+      </tr>
+      <tr>
+        <td><strong>Co giãn khi tải tăng</strong></td>
+        <td>Nhóm</td>
+        <td>NCC</td>
+        <td>NCC</td>
+        <td>NCC</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>Bảng 2. Bảng số liệu so sánh Vercel và Azure VM</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>Tiêu chí</th>
+        <th>Vercel (PaaS/Serverless)</th>
+        <th>Azure VM (IaaS – Tùy chọn)</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td><strong>Số bước thao tác đến khi chạy được</strong></td>
+        <td>4 bước (tạo api/index.js, vercel.json, import repo + env vars, bấm Deploy)</td>
+        <td>Không thực hiện (Phần C tùy chọn; quy trình chuẩn gồm ~7–8 bước: push GHCR, tạo RG/VM, mở cổng 22/80, SSH, cài Docker, tạo app.env, docker run)</td>
+      </tr>
+      <tr>
+        <td><strong>Độ trễ lần gọi đầu / trung bình 4 lần sau (giây)</strong></td>
+        <td>1.125343s / 0.117023s (đo thực tế sau ~17 phút nghỉ)</td>
+        <td>Không thực hiện (Phần C tùy chọn)</td>
+      </tr>
+      <tr>
+        <td><strong>Ai cập nhật Node.js khi có bản vá</strong></td>
+        <td>NCC (Vercel tự cập nhật runtime theo cấu hình Node.js)</td>
+        <td>Nhóm (tự sửa Dockerfile, rebuild image, SSH pull &amp; chạy lại container)</td>
+      </tr>
+      <tr>
+        <td><strong>Chi phí trong tháng</strong></td>
+        <td>$0/tháng (gói Hobby miễn phí, scale-to-zero khi nhàn rỗi)</td>
+        <td>Không phát sinh do không triển khai (nếu chạy VM B1s 24/7 tốn khoảng $7.5–$10/tháng trừ vào tín dụng Azure for Students)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>5. Câu hỏi phản biện (LAB 5)</h3>
+  
+  <div class="qa-box">
+    <h4>Câu 1. Một cửa hàng nhỏ ở Thủ Dầu Một có lượng truy cập thấp, dồn vào giờ trưa và tối. Đề xuất mô hình dịch vụ cho họ và lập luận bằng số liệu khởi động lạnh, chi phí, công vận hành.</h4>
+    <p>Đề xuất mô hình: Nên chọn PaaS/Serverless (Vercel) kết hợp DBaaS (MongoDB Atlas gói miễn phí M0) và Object Storage (Supabase), thay vì thuê máy ảo IaaS (Azure VM) chạy 24/7.</p>
+    <p>Lập luận về chi phí: Với lưu lượng thấp và tập trung theo khung giờ trưa/tối, phần lớn thời gian còn lại trong ngày hệ thống ở trạng thái nhàn rỗi. Vercel gói Hobby có chi phí $0/tháng nhờ cơ chế scale-to-zero, trong khi một máy ảo IaaS chạy liên tục cả tháng sẽ tiêu tốn chi phí theo giờ (khoảng $7.5–$10/tháng cho mức cấu hình cơ bản) ngay cả khi không có khách.</p>
+    <p>Lập luận về độ trễ khởi động lạnh: Qua số liệu đo thực tế sau hơn 17 phút nghỉ, chỉ có lượt truy cập đầu tiên chịu độ trễ cold start là 1.125343s, còn 4 lượt kế tiếp đạt trung bình 0.117023s (nhanh nhất ~0.042s). Độ trễ ~1,1 giây ở lượt đầu tiên hoàn toàn chấp nhận được đối với ứng dụng quản lý hoặc đặt hàng của cửa hàng nhỏ; nếu muốn, chỉ cần đặt lịch ping nhẹ trước giờ trưa và giờ tối để giữ hàm ấm.</p>
+    <p>Lập luận về công vận hành: Cửa hàng nhỏ thường không có nhân sự IT chuyên trách. Dùng Vercel giúp NCC tự lo hệ điều hành, vá lỗi bảo mật, cập nhật Node.js, chứng chỉ HTTPS và tự động deploy mỗi khi push GitHub, giảm tối đa công sức bảo trì so với tự quản trị Linux/Docker trên VM.</p>
+  </div>
+  <div class="qa-box">
+    <h4>Câu 2. Vì sao api/index.js phải giữ biến ready bên ngoài hàm xử lý? Điều gì xảy ra với số kết nối tới Atlas (giới hạn 500 ở gói miễn phí) nếu mỗi yêu cầu mở một kết nối mới?</h4>
+    <p>Trên nền tảng Serverless (FaaS) của Vercel, các request liên tiếp rơi vào cùng một container/instance hàm còn ấm (warm instance) sẽ chia sẻ chung phạm vi biến toàn cục bên ngoài hàm module.exports.</p>
+    <p>Việc khai báo let ready bên ngoài hàm xử lý giúp lưu lại Promise kết nối MongoDB đã thiết lập từ lần gọi đầu tiên. Ở các request tiếp theo trong cùng instance, await ready sẽ hoàn tất ngay lập tức mà không cần bắt tay TCP/TLS và xác thực lại với MongoDB Atlas (nhờ đó giảm độ trễ từ &gt;1.1s xuống còn ~42–77ms như kết quả đo thực tế). Đồng thời, cơ chế .catch(() =&gt; { ready = undefined; }) cho phép reset để thử kết nối lại nếu lần đầu gặp lỗi.</p>
+    <p>Nếu mở kết nối mới bên trong mỗi request thay vì tái sử dụng, khi có lượng người dùng truy cập đồng thời hoặc nhiều serverless function chạy song song, số lượng kết nối tới MongoDB Atlas sẽ tăng vọt tuyến tính theo số request và nhanh chóng vượt quá giới hạn 500 kết nối đồng thời của gói miễn phí Atlas M0. Khi chạm ngưỡng này, Atlas sẽ từ chối các kết nối mới, khiến ứng dụng bị treo hoặc trả lỗi 500 hàng loạt.</p>
+  </div>
+  <div class="qa-box">
+    <h4>Câu 3. GitHub vừa là SaaS (bạn dùng giao diện web), vừa cung cấp Actions và Codespaces. Ranh giới giữa các mô hình dịch vụ có luôn rõ ràng không? Cho ví dụ.</h4>
+    <p>Ranh giới giữa IaaS, PaaS và SaaS trong thực tế hiện nay không còn tách bạch cứng nhắc mà thường đan xen trên cùng một nền tảng đám mây.</p>
+    <p>Ví dụ ngay trong hệ sinh thái GitHub mà nhóm sử dụng ở Lab 4 và Lab 5: (1) Giao diện web GitHub (quản lý repository, xem diff, theo dõi Dependabot Alerts, tạo Pull Request) là mô hình SaaS thuần túy vì người dùng sử dụng phần mềm hoàn chỉnh qua trình duyệt mà không quan tâm hạ tầng. (2) GitHub Actions mang đặc trưng của PaaS/CaaS: nhóm chỉ khai báo file .github/workflows/ci.yml và các lệnh npm test, còn GitHub tự động cấp phát môi trường Ubuntu, cài sẵn Node.js và thực thi pipeline. (3) GitHub Codespaces lại tiệm cận IaaS/Dev-container được quản lý: cung cấp môi trường Linux có quyền terminal, cài đặt gói phần mềm, chạy Docker daemon và kiểm thử cổng mạng như một máy chủ phát triển từ xa.</p>
+    <p>Điều này cho thấy các nhà cung cấp đám mây thường kết hợp nhiều tầng dịch vụ để tối ưu trải nghiệm cho từng tác vụ khác nhau.</p>
+  </div>
+
+  <h3>6. Tài liệu tham khảo</h3>
   <ol>
-    <li>GitHub Codespaces – Managing Secrets for your codespaces.</li>
-    <li>GitHub Docs – Security and Analysis Settings (Secret Scanning, Push Protection, Dependabot).</li>
-    <li>Express.js – Security Best Practices in Production.</li>
-    <li>JSON Web Token – <code>node-jsonwebtoken</code> Documentation.</li>
-    <li>Aqua Security Trivy – Official Container Vulnerability Scanner Documentation.</li>
+    <li>Vercel Documentation – Serverless Functions &amp; Node.js Runtime.</li>
+    <li>GitHub Docs – Automating builds and tests with GitHub Actions.</li>
+    <li>MongoDB Atlas Documentation – Managing Connections in Serverless Environments.</li>
+    <li>NIST / Cloud Computing Shared Responsibility Model (IaaS, PaaS, SaaS).</li>
   </ol>
 
 </section>
-<!-- END LAB 4 -->
+<!-- END LAB 5 -->
   </main>
 
   <footer>
-    Báo cáo thực hành Điện toán đám mây &bull; Nguyễn Thanh Cung (2224802010780) &bull; 26/11/2026
+    Báo cáo thực hành Điện toán đám mây &bull; Nguyễn Thanh Cung (2224802010780) &bull; 03/12/2026
   </footer>
 </body>
 </html>
